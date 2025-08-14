@@ -1,0 +1,26 @@
+{% extends 'layout.html' %}
+{% block content %}
+<div class="profile">
+    <div class="profile-header">
+        <div class="avatar">{{ (profile_user.username[0] if profile_user.username else 'U') | upper }}</div>
+        <div class="info">
+            <h2>@{{ profile_user.username }}</h2>
+            <p>{{ profile_user.bio }}</p>
+        </div>
+    </div>
+    <h3>Posts</h3>
+    <div class="grid">
+        {% for post in posts %}
+        <a class="grid-item" href="#">
+            {% if post.media_path.endswith('.mp4') or post.media_path.endswith('.mov') or post.media_path.endswith('.avi') %}
+            <video>
+                <source src="{{ url_for('uploaded_file', filename=post.media_path.split('uploads/')[1]) }}" type="video/mp4">
+            </video>
+            {% else %}
+            <img src="{{ url_for('uploaded_file', filename=post.media_path.split('uploads/')[1]) }}" alt="media">
+            {% endif %}
+        </a>
+        {% endfor %}
+    </div>
+</div>
+{% endblock %}

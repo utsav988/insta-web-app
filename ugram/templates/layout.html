@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Ugram</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+    <script src="https://cdn.socket.io/4.7.5/socket.io.min.js" integrity="sha384-iDn05Y1oY2sPLAp8NOs76qkY8Sv56+V4zKJVTywhthtdVDYxZV07s9CgGdJSAXQG" crossorigin="anonymous"></script>
+</head>
+<body>
+    <nav class="nav">
+        <div class="brand"><a href="/">Ugram</a></div>
+        {% if current_user.is_authenticated %}
+        <div class="nav-links">
+            <a href="/">Feed</a>
+            <a href="{{ url_for('chat_home') }}">Chat</a>
+            <a href="{{ url_for('profile', username=current_user.username) }}">Profile</a>
+            <a href="{{ url_for('logout') }}">Logout</a>
+        </div>
+        {% else %}
+        <div class="nav-links">
+            <a href="{{ url_for('login') }}">Login</a>
+            <a href="{{ url_for('signup') }}">Sign up</a>
+        </div>
+        {% endif %}
+    </nav>
+    <main class="container">
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% if messages %}
+                <div class="flash">
+                    {% for category, message in messages %}
+                        <div class="flash-item {{ category }}">{{ message }}</div>
+                    {% endfor %}
+                </div>
+            {% endif %}
+        {% endwith %}
+        {% block content %}{% endblock %}
+    </main>
+</body>
+</html>

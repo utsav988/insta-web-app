@@ -1,0 +1,63 @@
+{% extends 'layout.html' %}
+{% block content %}
+<div class="chat">
+    <aside class="sidebar">
+        <form class="start-chat" action="{{ url_for('start_chat') }}" method="POST">
+            <input type="text" name="username" placeholder="Start chat with @username" required>
+            <button type="submit">Start</button>
+        </form>
+        <ul class="conversation-list">
+            {% for c in conversations %}
+            <li class="conversation-item">
+                <a href="{{ url_for('chat_home', id=c.id) }}">{{ c.name or ('Chat ' ~ c.id) }}</a>
+            </li>
+            {% endfor %}
+        </ul>
+    </aside>
+    <section class="messages">
+        {% if active_conv %}
+        <div id="messages" class="messages-list">
+            {% for m in messages %}
+            <div class="message {{ 'mine' if m.sender_id == current_user.id else '' }}">
+                <div class="meta">@{{ m.sender.username }} • {{ m.created_at.strftime('%H:%M') }}</div>
+                <div class="content">{{ m.content }}</div>
+            </div>
+            {% endfor %}
+        </div>
+        <form id="chat-form" class="chat-input">
+            <input id="chat-text" type="text" placeholder="Message" autocomplete="off" />
+            <button type="submit">Send</button>
+        </form>
+        <script>
+            const socket = io();
+            const conversationId = {{ active_conv.id if active_conv else 'null' }};
+            if (conversationId) {
+                socket.emit('join', { conversation_id: conversationId });
+                const form = document.getElementById('chat-form');
+                const input = document.getElementById('chat-text');
+                const list = document.getElementById('messages');
+                form.addEventListener('submit', function(e) {
+                    e.preventDefault();
+                    const value = input.value.trim();
+                    if (!value) return;
+                    socket.emit('message', { conversation_id: conversationId, content: value });
+                    input.value = '';
+                });
+                socket.on('message', function(msg) {
+                    if (msg.conversation_id !== conversationId) return;
+                    const wrapper = document.createElement('div');
+                    wrapper.className = 'message' + (msg.sender === '{{ current_user.username }}' ? ' mine' : '');
+                    wrapper.innerHTML = '<div class="meta">@' + msg.sender + ' • ' + new Date(msg.created_at).toLocaleTimeString() + '</div>' +
+                        '<div class="content"></div>';
+                    wrapper.querySelector('.content').textContent = msg.content;
+                    list.appendChild(wrapper);
+                    list.scrollTop = list.scrollHeight;
+                });
+            }
+        </script>
+        {% else %}
+        <div class="empty">Select a conversation</div>
+        {% endif %}
+    </section>
+</div>
+{% endblock %}
